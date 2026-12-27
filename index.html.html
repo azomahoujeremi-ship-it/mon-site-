@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7f3">
+    <title>Traiteur facile sénégale | Commandes</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="background-balls" aria-hidden="true">
+        <span class="falling-ball ball-one"></span>
+        <span class="falling-ball ball-two"></span>
+        <span class="falling-ball ball-three"></span>
+        <span class="falling-ball ball-four"></span>
+        <span class="falling-ball ball-five"></span>
+        <span class="falling-ball ball-six"></span>
+        <span class="falling-ball ball-seven"></span>
+        <span class="falling-ball ball-eight"></span>
+        <span class="falling-ball ball-nine"></span>
+        <span class="falling-ball ball-ten"></span>
+        <span class="falling-ball ball-eleven"></span>
+        <span class="falling-ball ball-twelve"></span>
+        <span class="falling-ball ball-thirteen"></span>
+        <span class="falling-ball ball-fourteen"></span>
+        <span class="falling-ball ball-fifteen"></span>
+        <span class="falling-ball ball-sixteen"></span>
+    </div>
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="#" aria-label="Accueil - Traiteur facile sénégale">
+                <span class="brand-mark" aria-hidden="true">T</span>
+                <span>Traiteur facile sénégale</span>
+            </a>
+            <div class="topbar-note"><span class="live-dot"></span> Gestion des commandes</div>
+        </header>
+
+        <section class="page-heading" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow" id="today-label"></p>
+                <h1 id="page-title">Vos commandes,<br><span>en un coup d’œil.</span></h1>
+                <p class="intro">Ajoutez une commande, gardez le suivi et partagez-la facilement sur WhatsApp.</p>
+            </div>
+            <div class="heading-art" id="cafe-carousel" role="region" aria-roledescription="carrousel" aria-label="Photos d’ambiance du café">
+                <img class="cafe-photo is-active" src="cafe-interior.jpg" alt="Intérieur chaleureux d’un café" aria-hidden="false">
+                <img class="cafe-photo" src="cafe-counter.jpg" alt="Comptoir et salle d’un café" aria-hidden="true">
+                <img class="cafe-photo" src="coffee-brewing.jpg" alt="Préparation d’un café filtre" aria-hidden="true">
+                <div class="photo-overlay">
+                    <span class="photo-kicker">UN BON MOMENT</span>
+                    <strong>Le goût du<br>bien organisé.</strong>
+                    <div class="photo-meta">
+                        <a class="photo-credit" href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">Photos : Unsplash</a>
+                        <div class="carousel-controls" role="group" aria-label="Contrôler les photos">
+                            <button class="carousel-arrow" type="button" data-carousel-direction="previous" aria-label="Photo précédente">‹</button>
+                            <div class="carousel-dots" role="group" aria-label="Choisir une photo">
+                                <button class="carousel-dot is-active" type="button" data-carousel-slide="0" aria-label="Afficher la photo 1" aria-pressed="true"></button>
+                                <button class="carousel-dot" type="button" data-carousel-slide="1" aria-label="Afficher la photo 2" aria-pressed="false"></button>
+                                <button class="carousel-dot" type="button" data-carousel-slide="2" aria-label="Afficher la photo 3" aria-pressed="false"></button>
+                            </div>
+                            <button class="carousel-arrow" type="button" data-carousel-direction="next" aria-label="Photo suivante">›</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Résumé des commandes">
+            <article class="stat-card stat-highlight">
+                <div class="stat-top"><span>Commandes du jour</span><span class="stat-icon">↗</span></div>
+                <strong id="today-count">0</strong>
+                <span class="stat-foot">enregistrées aujourd’hui</span>
+            </article>
+            <article class="stat-card">
+                <div class="stat-top"><span>Montant du jour</span><span class="stat-icon">Σ</span></div>
+                <strong id="today-total">0</strong>
+                <span class="stat-foot">total des commandes</span>
+            </article>
+            <article class="stat-card">
+                <div class="stat-top"><span>À livrer</span><span class="stat-icon">⌁</span></div>
+                <strong id="delivery-count">0</strong>
+                <span class="stat-foot">commandes avec livraison</span>
+            </article>
+        </section>
+
+        <div class="content-grid">
+            <section class="panel form-panel" aria-labelledby="form-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Nouvelle entrée</p>
+                        <h2 id="form-title">Ajouter une commande</h2>
+                    </div>
+                    <span class="step-badge">01</span>
+                </div>
+                <form id="order-form">
+                    <label for="customer">Nom du client</label>
+                    <input id="customer" name="customer" type="text" placeholder="Ex. Amina" maxlength="60" required>
+
+                    <label for="details">Commande</label>
+                    <textarea id="details" name="details" rows="3" maxlength="240" placeholder="Que souhaite le client ?" required></textarea>
+
+                    <label for="flavors">Saveurs <span class="optional">(facultatif, sépare-les par des virgules)</span></label>
+                    <textarea id="flavors" name="flavors" rows="2" maxlength="180" placeholder="Ex. bissap, gingembre, bouye"></textarea>
+
+                    <label for="order-photos">Photos d’exemple <span class="optional">(facultatif, 3 maximum)</span></label>
+                    <input class="photo-input" id="order-photos" name="photos" type="file" accept="image/*" multiple>
+                    <p class="field-hint">Les photos seront ajoutées à la commande et à son PDF (8 Mo maximum par photo).</p>
+                    <div class="photo-previews" id="photo-previews" aria-live="polite"></div>
+
+                    <div class="field-row">
+                        <div>
+                            <label for="order-time">Date et heure</label>
+                            <input id="order-time" name="orderTime" type="datetime-local" required>
+                        </div>
+                        <div>
+                            <label for="amount">Montant</label>
+                            <input id="amount" name="amount" type="number" min="0" step="1" placeholder="Ex. 2500" required>
+                        </div>
+                    </div>
+
+                    <fieldset class="delivery-field">
+                        <legend>Mode de remise</legend>
+                        <div class="choice-row">
+                            <label class="choice">
+                                <input type="radio" name="delivery" value="delivery" checked>
+                                <span class="choice-icon">⌁</span>
+                                <span>À livrer</span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="delivery" value="pickup">
+                                <span class="choice-icon">⌂</span>
+                                <span>À récupérer</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <label for="phone">Téléphone WhatsApp <span class="optional">(facultatif)</span></label>
+                    <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="24" placeholder="Ex. +33 6 12 34 56 78">
+                    <p class="field-hint">Avec un numéro, le message s’ouvre directement dans la conversation.</p>
+
+                    <button class="primary-button" type="submit"><span aria-hidden="true">＋</span> Enregistrer la commande</button>
+                    <p id="form-feedback" class="feedback" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <section class="panel orders-panel" aria-labelledby="orders-title">
+                <div class="panel-heading orders-heading">
+                    <div>
+                        <p class="eyebrow">Votre activité</p>
+                        <h2 id="orders-title">Les commandes</h2>
+                    </div>
+                    <div class="orders-tools">
+                        <label class="filter-wrap" for="order-filter">
+                            <span class="sr-only">Filtrer les commandes</span>
+                            <select id="order-filter">
+                                <option value="all">Toutes</option>
+                                <option value="delivery">À livrer</option>
+                                <option value="pickup">À récupérer</option>
+                            </select>
+                        </label>
+                        <button class="pdf-button pdf-all-button" id="export-all-pdf" type="button">Exporter en PDF</button>
+                    </div>
+                </div>
+                <div class="print-heading" id="print-heading">
+                    <h1 id="print-document-title">Récapitulatif des commandes</h1>
+                    <p id="print-document-subtitle"></p>
+                </div>
+                <div class="orders-meta"><span id="orders-count">0 commande</span><span class="meta-line"></span><span>Récentes en premier</span></div>
+                <div class="selection-toolbar">
+                    <label class="selection-date" for="order-date-filter">
+                        <span>Jour</span>
+                        <input id="order-date-filter" type="date">
+                    </label>
+                    <div class="selection-actions">
+                        <label class="select-visible-orders" for="select-visible-orders">
+                            <input id="select-visible-orders" type="checkbox">
+                            <span>Tout sélectionner</span>
+                        </label>
+                        <span id="selection-count" class="selection-count" aria-live="polite">0 sélectionnée</span>
+                        <button class="pdf-button" id="export-selected-pdf" type="button" disabled>PDF sélection (0)</button>
+                    </div>
+                </div>
+                <div id="order-list" class="order-list" aria-live="polite"></div>
+                <p class="pdf-hint">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » pour créer le fichier à envoyer.</p>
+            </section>
+        </div>
+
+        <footer class="footer"><span>Vos données restent enregistrées sur cet appareil.</span><span>Simplement, <b>bien organisé.</b></span></footer>
+    </main>
+</body>
+</html>
