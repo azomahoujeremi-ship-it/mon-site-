@@ -282,6 +282,9 @@ form > input:focus, textarea:focus, .field-row input:focus { border-color: #75a3
 .select-visible-orders input, .order-select input { width: 14px; height: 14px; margin: 0; accent-color: var(--green); cursor: pointer; }
 .selection-count { color: #78827b; font-size: 9px; white-space: nowrap; }
 #export-selected-pdf:disabled { border-color: #e7ebe6; color: #a4aca5; background: #f5f6f4; cursor: not-allowed; }
+.whatsapp-pdf-button { color: #28774e; background: #eaf5ee; }
+.whatsapp-pdf-button:hover { border-color: #b7cfbb; background: #dcefe2; }
+.whatsapp-pdf-button:disabled { border-color: #e7ebe6; color: #a4aca5; background: #f5f6f4; cursor: not-allowed; }
 .order-list { display: grid; gap: 9px; }
 
 .order-card {

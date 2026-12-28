@@ -247,6 +247,11 @@ function createOrderCard(order) {
     pdfButton.dataset.action = 'pdf';
     pdfButton.dataset.orderId = order.id;
     pdfButton.setAttribute('aria-label', `Exporter la commande ${order.orderNumber} de ${order.customer} en PDF`);
+    const sharePdfButton = createTextElement('button', 'pdf-button whatsapp-pdf-button', 'WhatsApp PDF');
+    sharePdfButton.type = 'button';
+    sharePdfButton.dataset.action = 'share-pdf';
+    sharePdfButton.dataset.orderId = order.id;
+    sharePdfButton.setAttribute('aria-label', `Envoyer le PDF de la commande ${order.orderNumber} de ${order.customer} sur WhatsApp`);
     const shareLink = createTextElement('a', 'share-button', 'WhatsApp ↗');
     shareLink.href = `https://wa.me/${order.phone ? order.phone.replace(/\D/g, '') : ''}?text=${encodeURIComponent(buildWhatsAppMessage(order))}`;
     shareLink.target = '_blank';
@@ -257,9 +262,145 @@ function createOrderCard(order) {
     deleteButton.dataset.action = 'delete';
     deleteButton.dataset.orderId = order.id;
     deleteButton.setAttribute('aria-label', `Supprimer la commande ${order.orderNumber} de ${order.customer}`);
-    actions.append(selectLabel, pdfButton, shareLink, deleteButton);
+    actions.append(selectLabel, pdfButton, sharePdfButton, shareLink, deleteButton);
     card.append(main, actions);
     return card;
+}
+
+function createOrdersPdf(selectedOrders) {
+    const { jsPDF } = window.jspdf || {};
+    if (!jsPDF) throw new Error('La bibliothèque de création PDF est indisponible.');
+
+    const document = new jsPDF({ unit: 'mm', format: 'a4' });
+    const pageWidth = document.internal.pageSize.getWidth();
+    const pageHeight = document.internal.pageSize.getHeight();
+    const margin = 16;
+    const contentWidth = pageWidth - margin * 2;
+    const formattedNow = new Intl.DateTimeFormat('fr-FR', {
+        dateStyle: 'long',
+        timeStyle: 'short'
+    }).format(new Date());
+
+    selectedOrders.forEach((order, orderIndex) => {
+        if (orderIndex > 0) document.addPage();
+        document.setFillColor(46, 104, 77);
+        document.rect(0, 0, pageWidth, 34, 'F');
+        document.setTextColor(255, 255, 255);
+        document.setFont('helvetica', 'bold');
+        document.setFontSize(18);
+        document.text(`Commande ${order.orderNumber}`, margin, 16);
+        document.setFont('helvetica', 'normal');
+        document.setFontSize(10);
+        document.text(order.customer, margin, 24);
+        document.text(`Créé le ${formattedNow}`, margin, 30);
+
+        let y = 46;
+        const addField = (label, value) => {
+            document.setTextColor(33, 79, 57);
+            document.setFont('helvetica', 'bold');
+            document.setFontSize(10);
+            document.text(label, margin, y);
+            y += 5;
+            document.setTextColor(40, 53, 44);
+            document.setFont('helvetica', 'normal');
+            document.setFontSize(11);
+            const lines = document.splitTextToSize(String(value), contentWidth);
+            const lineHeight = 5;
+            if (y + lines.length * lineHeight > pageHeight - margin) {
+                document.addPage();
+                y = margin;
+            }
+            document.text(lines, margin, y);
+            y += lines.length * lineHeight + 5;
+        };
+        const orderDate = new Date(order.orderTime);
+        addField('Date et heure', `${dateFormatter.format(orderDate)} à ${new Intl.DateTimeFormat('fr-FR', {
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(orderDate)}`);
+        addField('Commande', order.details);
+        if (order.flavors) addField('Saveurs', order.flavors);
+        addField('Mode de remise', order.delivery === 'delivery' ? 'À livrer' : 'À récupérer');
+        addField('Montant', `${amountFormatter.format(order.amount)} FCFA`);
+
+        if (Array.isArray(order.photos) && order.photos.length) {
+            const imageGap = 5;
+            const imageWidth = (contentWidth - imageGap * (Math.min(order.photos.length, MAX_PHOTOS) - 1)) /
+                Math.min(order.photos.length, MAX_PHOTOS);
+            order.photos.slice(0, MAX_PHOTOS).forEach((photo, photoIndex) => {
+                const imageInfo = document.getImageProperties(photo);
+                const scale = Math.min(imageWidth / imageInfo.width, 40 / imageInfo.height);
+                const width = imageInfo.width * scale;
+                const height = imageInfo.height * scale;
+                if (y + height > pageHeight - margin) {
+                    document.addPage();
+                    y = margin;
+                }
+                document.addImage(
+                    photo,
+                    imageInfo.type,
+                    margin + photoIndex * (imageWidth + imageGap),
+                    y,
+                    width,
+                    height
+                );
+            });
+        }
+    });
+
+    return document.output('blob');
+}
+
+function shareOrdersPdf(orderIds) {
+    const selectedOrders = orders.filter((order) => orderIds.includes(order.id));
+    if (!selectedOrders.length || selectedOrders.length !== orderIds.length) return;
+
+    try {
+        const blob = createOrdersPdf(selectedOrders);
+        const isSingleOrder = selectedOrders.length === 1;
+        const filename = isSingleOrder
+            ? `commande-${selectedOrders[0].orderNumber}.pdf`
+            : `commandes-selection-${new Date().toISOString().slice(0, 10)}.pdf`;
+        const file = new File([blob], filename, { type: 'application/pdf' });
+        const message = isSingleOrder
+            ? buildWhatsAppMessage(selectedOrders[0])
+            : `Voici le PDF de ${selectedOrders.length} commandes.`;
+
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            navigator.share({ files: [file], title: 'Commandes - Traiteur facile sénégale', text: message })
+                .then(() => {
+                    feedback.textContent = 'Le PDF a été partagé.';
+                })
+                .catch((error) => {
+                    if (error.name !== 'AbortError') {
+                        feedback.textContent = 'Le partage du PDF a échoué. Réessaie ou télécharge le PDF.';
+                        console.error('Erreur de partage du PDF :', error);
+                    }
+                });
+            return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const download = document.createElement('a');
+        download.href = url;
+        download.download = filename;
+        document.body.append(download);
+        download.click();
+        download.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+        const phone = isSingleOrder && selectedOrders[0].phone
+            ? selectedOrders[0].phone.replace(/\D/g, '')
+            : '';
+        const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
+            `${message}\n\nLe PDF vient d’être téléchargé. Ajoute-le à la conversation WhatsApp en pièce jointe.`
+        )}`;
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        feedback.textContent = 'PDF téléchargé. Ajoute-le en pièce jointe dans WhatsApp.';
+    } catch (error) {
+        feedback.textContent = 'Impossible de créer ou partager le PDF. Réessaie.';
+        console.error('Erreur de création ou de partage du PDF :', error);
+    }
 }
 
 function printOrders(orderSelection = null) {
@@ -352,6 +493,7 @@ function updateSelectionControls(visibleOrders) {
     const selectedVisibleCount = visibleOrders.filter((order) => selectedOrderIds.has(order.id)).length;
     const selectAll = document.querySelector('#select-visible-orders');
     const exportSelected = document.querySelector('#export-selected-pdf');
+    const shareSelected = document.querySelector('#share-selected-pdf');
     selectAll.disabled = visibleOrders.length === 0;
     selectAll.checked = visibleOrders.length > 0 && selectedVisibleCount === visibleOrders.length;
     selectAll.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < visibleOrders.length;
@@ -359,6 +501,7 @@ function updateSelectionControls(visibleOrders) {
         `${selectedOrderIds.size} commande${selectedOrderIds.size === 1 ? '' : 's'} sélectionnée${selectedOrderIds.size === 1 ? '' : 's'}`;
     exportSelected.textContent = `PDF sélection (${selectedOrderIds.size})`;
     exportSelected.disabled = selectedOrderIds.size === 0;
+    shareSelected.disabled = selectedOrderIds.size === 0;
 }
 
 function renderOrders() {
@@ -485,6 +628,9 @@ document.querySelector('#select-visible-orders').addEventListener('change', (eve
 document.querySelector('#export-selected-pdf').addEventListener('click', () =>
     printOrders(Array.from(selectedOrderIds)));
 
+document.querySelector('#share-selected-pdf').addEventListener('click', () =>
+    shareOrdersPdf(Array.from(selectedOrderIds)));
+
 document.querySelector('#export-all-pdf').addEventListener('click', () => printOrders());
 
 list.addEventListener('change', (event) => {
@@ -500,6 +646,10 @@ list.addEventListener('click', (event) => {
     if (!button) return;
     if (button.dataset.action === 'pdf') {
         printOrders(button.dataset.orderId);
+        return;
+    }
+    if (button.dataset.action === 'share-pdf') {
+        shareOrdersPdf([button.dataset.orderId]);
         return;
     }
     if (button.dataset.action !== 'delete') return;

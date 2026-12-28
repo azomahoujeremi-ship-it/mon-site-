@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f5f7f3">
     <title>Traiteur facile sénégale | Commandes</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
     <script src="app.js" defer></script>
 </head>
 <body>
@@ -178,10 +179,11 @@
                         </label>
                         <span id="selection-count" class="selection-count" aria-live="polite">0 sélectionnée</span>
                         <button class="pdf-button" id="export-selected-pdf" type="button" disabled>PDF sélection (0)</button>
+                        <button class="pdf-button whatsapp-pdf-button" id="share-selected-pdf" type="button" disabled>Partager le PDF</button>
                     </div>
                 </div>
                 <div id="order-list" class="order-list" aria-live="polite"></div>
-                <p class="pdf-hint">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » pour créer le fichier à envoyer.</p>
+                <p class="pdf-hint">« WhatsApp PDF » partage le fichier depuis le téléphone ; sur ordinateur, télécharge-le puis joins-le dans WhatsApp. Pour l’impression, choisis « Enregistrer au format PDF ».</p>
             </section>
         </div>
 
